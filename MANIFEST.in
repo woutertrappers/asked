@@ -1,0 +1,6 @@
+graft docs
+graft tests
+global-exclude __pycache__ *.py[cod]
+prune docs/code-reviews
+prune tools
+include .gitleaks.toml

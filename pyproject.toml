@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]   # 77+: license as an SPDX expression
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asked"
+version = "0.0.1"
+description = "Claude remembers what you asked before: locally, encrypted, in your languages, and only what you approve."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Wouter Trappers" }]
+requires-python = ">=3.11"
+dependencies = ["snowballstemmer>=2.2"]   # pure Python, BSD; everything else is the standard library
+keywords = ["claude", "claude-code", "hooks", "memory", "knowledge-base", "multilingual"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/woutertrappers/asked"
+Source = "https://github.com/woutertrappers/asked"
+Issues = "https://github.com/woutertrappers/asked/issues"
+
+[project.optional-dependencies]
+languages = ["stopwordsiso>=0.6"]   # stopwords = "iso"
+embeddings = ["model2vec>=0.6", "numpy>=1.26"]   # [embeddings] enabled = true
+dev = ["pytest>=8", "build", "twine"]
+
+[project.scripts]
+asked = "asked.cli:main"
+
+[tool.setuptools]
+packages = ["asked"]
+
+[tool.setuptools.package-data]
+asked = ["config.example.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

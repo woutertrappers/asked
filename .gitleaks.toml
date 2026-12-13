@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Made-up secrets the masking is tested with"
+paths = ['''tests/test_guard\.py''']

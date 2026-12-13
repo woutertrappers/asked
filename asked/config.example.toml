@@ -1,0 +1,67 @@
+# asked config --example > ~/.config/asked/config.toml, then adjust. Every key is optional; defaults in asked/config.py.
+
+data_dir = "~/.local/share/asked"     # readable log: local only, never in a repo
+vault_dir = "~/src/my-asked-vault"    # private git repo that holds only the age-encrypted files
+default_scope = "personal"
+host = ""                              # this laptop's folder name; empty: the hostname at first use
+
+# A scope keeps contexts apart: a question asked in one scope never matches entries of another.
+# Each scope has its own age recipients, so a laptop only decrypts the scopes it is meant to read.
+# recipients: a standard age recipients file, one public key per line, "#" comments; age or ssh keys.
+# `asked keygen <scope>` makes a key and adds it.
+[[scopes]]
+name = "work"
+path_prefixes = ["~/work"]
+recipients = "~/.config/asked/work-recipients.txt"
+identity = "~/.config/age/asked-work.key"              # this laptop's key; leave out = cannot read
+# identity_command = ["pass", "show", "asked/work"]   # instead: a command that prints the key
+
+[[scopes]]
+name = "personal"
+path_prefixes = ["~/src"]
+recipients = "~/.config/asked/personal-recipients.txt"
+identity = "~/.config/age/asked-personal.key"
+
+[languages]
+languages = ["nl", "en"]      # the languages you write in (ISO 639-1)
+stemmer = "snowball"          # snowball (per language, default) | light (a few English endings) | none
+stopwords = "builtin"         # builtin (short lists: nl, en, fr) | iso (stopwords-iso, 58 languages) | none
+extra_stopwords = []
+keep_words = ["test", "run", "value", "system", "state", "order", "group"]  # stopwords-iso drops these
+cjk_bigrams = false
+ticket_pattern = '[a-z][a-z0-9]*-(\d{3,})'   # "PROJ-123" also matches "123"; "" to switch off
+
+[matching]
+min_score = 0.30
+max_hits = 3
+
+[canon]
+trust_other_hosts = false     # false: what another laptop added needs `asked canon trust` here once
+propose_weekly = true         # proposals after new topics; only `asked canon review` approves them
+max_proposals = 15
+todo_words = ["nog", "later", "misschien", "uitzoeken", "nakijken"]   # todo signals in your other languages
+
+[inject]
+max_chars = 1500
+approver = "the user"         # shown in injected canon: "approved by <approver>"
+
+[keywords]                    # weekly: let an LLM add search words in every language above
+enabled = true
+domain = ""                   # optional hint for the prompt, e.g. "web development: Django, Postgres, Docker"
+
+[synthesize]                  # weekly: topics and a digest
+enabled = true
+language = "English"          # language of the topic files
+
+[embeddings]                  # optional: pip install "asked[embeddings]", then `asked index` (fetches ~500 MB; ~2 GB of memory while used)
+enabled = false
+model = "minishlab/potion-multilingual-128M"
+threshold = 0.50              # tune with `asked label <scope> --route embedding`
+idle_minutes = 60             # the server that holds the model (~2 GB of memory) stops after this
+
+[llm]                         # weekly jobs and `asked canon`, never per prompt; prompts are masked first
+enabled = true                # false: nothing is ever sent to a model
+command = ["claude", "-p", "--model", "{model}", "--tools", "", "--setting-sources", "project",
+           "--no-session-persistence", "--output-format", "text"]
+model = "sonnet"              # map steps and keywords
+reduce_model = "opus"         # topics

@@ -1,0 +1,14 @@
+# Code only. Logs, keywords, canon and encrypted files live in data_dir and in your own private vault repo.
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+data/
+plain/
+enc/
+*-recipients.txt
+config.toml
+dist/
+build/
+docs/code-reviews/
+tools/
