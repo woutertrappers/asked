@@ -6,7 +6,7 @@ A set of Claude Code hooks. When you ask something you (or Claude) already worke
 answer is put in front of Claude before it answers. Lessons you approve become a canon that every
 new session starts with.
 
-> Status: 0.0.1, not on PyPI yet. Hooks, language options, encrypted sync, the weekly run, canon review,
+> Status: 0.0.1, alpha. Hooks, language options, encrypted sync, the weekly run, canon review,
 > labeling and an optional local embedding route work. Tested on Linux; CI also covers macOS.
 
 ## Why this one
@@ -26,7 +26,7 @@ Needs Python 3.11+, Claude Code, and for sync `git` and [age](https://age-encryp
 [gitleaks](https://github.com/gitleaks/gitleaks) is optional and finds more secrets.
 
 ```bash
-pipx install asked          # or: uv tool install asked   (until the first release: pipx install <checkout>)
+pipx install asked          # or: uv tool install asked
 asked install --dry-run     # what it would change
 asked install               # hooks in Claude Code's settings.json + weekly timer
 mkdir -p ~/.config/asked && asked config --example > ~/.config/asked/config.toml   # optional
@@ -84,7 +84,7 @@ questions. A prompt takes about 0.4 s instead of 0.25 s. Tune the threshold with
 
 ## Privacy and security
 
-See [docs/privacy.md](docs/privacy.md): what is masked, what leaves the laptop, and who can write what.
+See [docs/privacy.md](https://github.com/woutertrappers/asked/blob/main/docs/privacy.md): what is masked, what leaves the laptop, and who can write what.
 
 ## Layout
 

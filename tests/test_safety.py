@@ -231,3 +231,11 @@ def test_keygen_doctor_identity_command_and_restore(tmp_path, monkeypatch):
     assert "secret plan" in copy.read_text()
     assert Sync(two).decrypt_readable() == 0      # unchanged files are not decrypted again
     assert str(key.read_text().split()[-1]) not in (tmp_path / "b" / "sync.log").read_text()
+
+
+def test_a_folder_name_claims_a_path_wherever_it_is(tmp_path):
+    cfg = config._merge(config.DEFAULTS, {"default_scope": "mine", "scopes": [
+        {"name": "client", "folders": ["acme*"]}, {"name": "mine", "path_prefixes": [str(tmp_path)]}]})
+    for path, scope in [("acme", "client"), ("notes/Acme-resume", "client"), ("work/acme-api/src", "client"),
+                        ("pharmacme", "mine"), ("other", "mine")]:
+        assert config.scope_for_path(cfg, tmp_path / path) == scope, path

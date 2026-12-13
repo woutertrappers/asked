@@ -8,6 +8,7 @@ import copy
 import os
 import re
 import tomllib
+from fnmatch import fnmatchcase as fnmatch
 from pathlib import Path
 
 from .text import TextConfig
@@ -16,7 +17,7 @@ DEFAULTS: dict = {
     "data_dir": "~/.local/share/asked",   # plain log, local only; never in a repo
     "vault_dir": "",                            # git checkout of your private, encrypted vault repo
     "default_scope": "default",
-    "scopes": [],                               # [{name, path_prefixes, recipients, identity | identity_command}]
+    "scopes": [],                               # [{name, path_prefixes, folders, recipients, identity | identity_command}]
     "host": "",                                 # this laptop's folder name; empty: the hostname at first use
     "languages": {
         "languages": ["en"],
@@ -81,7 +82,7 @@ def load(path: Path | None = None) -> dict:
     return _merge(DEFAULTS, user)
 
 
-SCOPE_KEYS = {"name", "path_prefixes", "recipients", "identity", "identity_command"}
+SCOPE_KEYS = {"name", "path_prefixes", "folders", "recipients", "identity", "identity_command"}
 
 
 def problems(path: Path | None = None) -> list[str]:
@@ -127,9 +128,12 @@ def text_config(cfg: dict) -> TextConfig:
 
 
 def scope_for_path(cfg: dict, path: Path) -> str:
-    """First scope with a path prefix that contains `path`; else the default scope."""
+    """First scope that claims `path`, by a path prefix or by a folder name anywhere in it (a pattern,
+    any case: "acme*" also takes ~/work/acme-api); else the default scope."""
     path = path.expanduser().resolve()
     for scope in cfg["scopes"]:
+        if any(fnmatch(part.lower(), pattern.lower()) for pattern in scope.get("folders", []) for part in path.parts):
+            return scope["name"]
         for prefix in scope.get("path_prefixes", []):
             if path.is_relative_to(Path(prefix).expanduser().resolve()):
                 return scope["name"]

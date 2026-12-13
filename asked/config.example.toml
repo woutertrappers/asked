@@ -12,6 +12,7 @@ host = ""                              # this laptop's folder name; empty: the h
 [[scopes]]
 name = "work"
 path_prefixes = ["~/work"]
+# folders = ["acme*"]            # or: any directory on the path with such a name, wherever it is
 recipients = "~/.config/asked/work-recipients.txt"
 identity = "~/.config/age/asked-work.key"              # this laptop's key; leave out = cannot read
 # identity_command = ["pass", "show", "asked/work"]   # instead: a command that prints the key
